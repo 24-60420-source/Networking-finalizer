@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetReview — Final Exam Reviewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e17;
+  --bg2: #111827;
+  --bg3: #1a2234;
+  --surface: #1e2d40;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #e8edf5;
+  --muted: #7a8ba0;
+  --accent: #3b82f6;
+  --accent2: #06d6a0;
+  --accent3: #f59e0b;
+  --accent4: #f43f5e;
+  --accent5: #a855f7;
+  --mono: 'JetBrains Mono', monospace;
+  --display: 'Syne', sans-serif;
+  --body: 'DM Sans', sans-serif;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface); border-radius: 3px; }
+
+/* ── HEADER ── */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(10,14,23,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px;
+}
+.logo {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  display: flex; align-items: center; gap: 8px;
+}
+.logo span { color: var(--accent); }
+.logo-dot { width: 8px; height: 8px; background: var(--accent2); border-radius: 50%; display: inline-block; }
+.header-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--border2);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 120px 2rem 60px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.hero-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent2);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-label::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent2); }
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.25rem;
+}
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.8;
+  margin-bottom: 2rem;
+}
+.hero-stats {
+  display: flex; gap: 2rem; flex-wrap: wrap;
+}
+.stat {
+  display: flex; flex-direction: column;
+}
+.stat-num { font-family: var(--display); font-size: 1.8rem; font-weight: 800; color: var(--text); }
+.stat-label { font-size: 12px; color: var(--muted); }
+
+/* ── NAV PILLS ── */
+.nav-container {
+  position: sticky; top: 60px; z-index: 90;
+  background: rgba(10,14,23,0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  overflow-x: auto;
+  display: flex; align-items: center;
+  height: 52px;
+  gap: 4px;
+  scrollbar-width: none;
+}
+.nav-container::-webkit-scrollbar { display: none; }
+.nav-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+.nav-btn:hover { color: var(--text); background: var(--surface); }
+.nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ── MAIN LAYOUT ── */
+main { max-width: 960px; margin: 0 auto; padding: 2.5rem 2rem 5rem; }
+
+.section { display: none; animation: fadeIn .3s ease; }
+.section.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── SECTION HEADER ── */
+.section-header { margin-bottom: 2rem; }
+.section-title {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: .4rem;
+}
+.section-sub { color: var(--muted); font-size: .9rem; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  transition: border-color .2s;
+}
+.card:hover { border-color: var(--border2); }
+.card-title {
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: .5rem;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-body { color: var(--muted); font-size: .9rem; line-height: 1.8; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex; align-items: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 4px;
+  margin-bottom: .75rem;
+}
+.badge-blue { background: rgba(59,130,246,0.15); color: #60a5fa; }
+.badge-green { background: rgba(6,214,160,0.12); color: var(--accent2); }
+.badge-amber { background: rgba(245,158,11,0.12); color: #fbbf24; }
+.badge-red { background: rgba(244,63,94,0.12); color: #fb7185; }
+.badge-purple { background: rgba(168,85,247,0.12); color: #c084fc; }
+.badge-teal { background: rgba(20,184,166,0.12); color: #2dd4bf; }
+
+/* ── CODE BLOCKS ── */
+.code-block {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  margin: 1rem 0;
+  overflow: hidden;
+}
+.code-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .5rem 1rem;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.code-label { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.copy-btn {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.copy-btn:hover { color: var(--text); border-color: var(--accent); }
+.copy-btn.copied { color: var(--accent2); border-color: var(--accent2); }
+pre {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.75;
+  padding: 1.2rem 1.25rem;
+  overflow-x: auto;
+  color: #c9d7e8;
+}
+pre .comment { color: #4a6178; }
+pre .cmd { color: #60a5fa; }
+pre .val { color: #a3e635; }
+pre .key { color: #f9a8d4; }
+pre .num { color: #fbbf24; }
+
+/* ── ANALOGY BOX ── */
+.analogy {
+  display: flex; gap: 12px;
+  background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(6,214,160,0.06));
+  border: 1px solid rgba(59,130,246,0.2);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+.analogy-icon { font-size: 1.4rem; flex-shrink: 0; }
+.analogy-text { font-size: .875rem; color: #93c5fd; line-height: 1.75; }
+.analogy-text strong { color: var(--text); }
+
+/* ── TIP / WARN / DANGER ── */
+.tip, .warn, .danger {
+  font-size: .875rem;
+  line-height: 1.7;
+  padding: .75rem 1rem;
+  border-radius: var(--radius);
+  margin: .75rem 0;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.tip { background: rgba(6,214,160,0.08); border-left: 3px solid var(--accent2); color: #6ee7b7; }
+.warn { background: rgba(245,158,11,0.08); border-left: 3px solid var(--accent3); color: #fcd34d; }
+.danger { background: rgba(244,63,94,0.08); border-left: 3px solid var(--accent4); color: #fda4af; }
+.tip-icon, .warn-icon, .danger-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+
+/* ── GRID ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+@media (max-width: 680px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+/* ── STEPS ── */
+.steps { list-style: none; counter-reset: steps; }
+.steps li {
+  counter-increment: steps;
+  display: flex; gap: 14px; align-items: flex-start;
+  margin-bottom: .85rem;
+  font-size: .9rem; color: var(--muted);
+}
+.steps li::before {
+  content: counter(steps);
+  display: flex; align-items: center; justify-content: center;
+  min-width: 24px; height: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.steps li strong { color: var(--text); }
+
+/* ── COMPARISON TABLE ── */
+.compare-table { width: 100%; border-collapse: collapse; font-size: .875rem; margin: 1rem 0; }
+.compare-table th {
+  background: var(--bg3);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  padding: .6rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border2);
+}
+.compare-table td {
+  padding: .65rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  vertical-align: top;
+}
+.compare-table td:first-child { color: var(--text); font-weight: 500; }
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ── HIGHLIGHT INLINE ── */
+code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: rgba(59,130,246,0.1);
+  color: #93c5fd;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(59,130,246,0.15);
+}
+
+/* ── WIFI SPECIAL ── */
+.wifi-card {
+  background: linear-gradient(135deg, #0f2027, #1a3545);
+  border: 1px solid rgba(6,214,160,0.25);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.wifi-ssid {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent2);
+  margin: .5rem 0;
+}
+.wifi-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: .75rem;
+  margin-top: 1.25rem;
+}
+.wifi-item {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: .75rem;
+}
+.wifi-item-label { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.wifi-item-value { font-size: .9rem; color: var(--text); font-weight: 500; margin-top: 3px; }
+
+/* ── FOOTER ── */
+footer {
+  text-align: center;
+  padding: 3rem 2rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+footer span { color: var(--accent2); }
+
+/* ── PROGRESS BAR ── */
+.progress-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform .1s;
+}
+
+/* ── MOBILE MENU TOGGLE ── */
+.menu-hint {
+  display: none;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  padding: .25rem;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+@media(max-width: 600px) { .menu-hint { display: block; } }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<header>
+  <div class="logo">
+    <span class="logo-dot"></span>
+    Net<span>Review</span>
+  </div>
+  <div class="header-tag">Final Exam · CCNA Fundamentals</div>
+</header>
+
+<div class="hero">
+  <div class="hero-label">Your study companion</div>
+  <h1>Master the exam.<br><em>One topic at a time.</em></h1>
+  <p>Everything you need to configure networks like a pro — plain language, real analogies, and every CLI command you'll actually use.</p>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num">7</span><span class="stat-label">Topics covered</span></div>
+    <div class="stat"><span class="stat-num">40+</span><span class="stat-label">CLI commands</span></div>
+    <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Exam ready</span></div>
+  </div>
+</div>
+
+<div class="nav-container">
+  <button class="nav-btn active" onclick="show('ssh', this)">🔒 Remote Access</button>
+  <button class="nav-btn" onclick="show('vlan', this)">🔀 VLAN</button>
+  <button class="nav-btn" onclick="show('intervlan', this)">🔁 Inter-VLAN</button>
+  <button class="nav-btn" onclick="show('etherchannel', this)">⚡ EtherChannel</button>
+  <button class="nav-btn" onclick="show('dhcp', this)">📦 DHCP v4/v6</button>
+  <button class="nav-btn" onclick="show('portsec', this)">🛡 Port Security</button>
+  <button class="nav-btn" onclick="show('stp', this)">🌳 STP Defense</button>
+  <button class="nav-btn" onclick="show('wifi', this)">📶 WiFi (Item 7)</button>
+</div>
+
+<main>
+
+<!-- ═══════════════════════════════════ SSH ═══════════════════════════════════ -->
+<div id="ssh" class="section active">
+  <div class="section-header">
+    <div class="section-title">Remote Access Security</div>
+    <div class="section-sub">Configure SSH so only the right people can log in to your devices — securely.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">The big picture</div>
+    <div class="card-title">Telnet vs SSH — what's the difference?</div>
+    <div class="analogy">
+      <div class="analogy-icon">📬</div>
+      <div class="analogy-text">
+        <strong>Telnet</strong> is like sending a postcard — anyone who sees it along the way can read your password. <strong>SSH</strong> is like sending a sealed, locked letter — even if someone intercepts it, they can't read anything inside. Always use SSH.
+      </div>
+    </div>
+    <div class="card-body">SSH encrypts everything you type — your username, password, and every command. Telnet sends it all as plain readable text through the network.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">SSH Setup — Step by Step</div>
+    <div class="card-title">How to enable SSH on a Router or Switch</div>
+    <ol class="steps">
+      <li><strong>Set a hostname</strong> — the device needs a name before SSH will work.</li>
+      <li><strong>Set a domain name</strong> — needed to generate the encryption key.</li>
+      <li><strong>Create the RSA key</strong> — this is the "lock" that encrypts your session.</li>
+      <li><strong>Create a local user account</strong> — so you can actually log in.</li>
+      <li><strong>Tell the VTY lines to use SSH only</strong> — VTY lines are the "remote login doors" of the device.</li>
+      <li><strong>Enable SSH version 2</strong> — version 2 is more secure.</li>
+    </ol>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">IOS CLI — SSH Configuration</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Step 1 – Give the device a name</span>
+Router(config)# <span class="cmd">hostname</span> <span class="val">R1</span>
+
+<span class="comment">! Step 2 – Set a domain name (required for RSA key)</span>
+R1(config)# <span class="cmd">ip domain-name</span> <span class="val">school.com</span>
+
+<span class="comment">! Step 3 – Generate the encryption key (use 2048 for stronger security)</span>
+R1(config)# <span class="cmd">crypto key generate rsa modulus</span> <span class="num">2048</span>
+
+<span class="comment">! Step 4 – Create a local user account</span>
+R1(config)# <span class="cmd">username</span> <span class="val">admin</span> <span class="key">secret</span> <span class="val">Cisco123!</span>
+
+<span class="comment">! Step 5 – Open the VTY lines and lock them to SSH only</span>
+R1(config)# <span class="cmd">line vty 0 4</span>
+R1(config-line)# <span class="cmd">transport input</span> <span class="val">ssh</span>
+R1(config-line)# <span class="cmd">login local</span>
+R1(config-line)# <span class="cmd">exec-timeout</span> <span class="num">5 0</span>
+
+<span class="comment">! Step 6 – Force SSH version 2</span>
+R1(config)# <span class="cmd">ip ssh version</span> <span class="num">2</span>
+
+<span class="comment">! Verify it's working</span>
+R1# <span class="cmd">show ip ssh</span>
+R1# <span class="cmd">show ssh</span></pre>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="badge badge-amber">Hardening extras</div>
+      <div class="card-title">Don't forget these</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Extra security commands</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Protect the enable mode (privileged)</span>
+R1(config)# <span class="cmd">enable secret</span> <span class="val">Class123!</span>
+
+<span class="comment">! Encrypt ALL passwords stored in config</span>
+R1(config)# <span class="cmd">service password-encryption</span>
+
+<span class="comment">! Protect the console port</span>
+R1(config)# <span class="cmd">line console 0</span>
+R1(config-line)# <span class="cmd">password</span> <span class="val">cisco</span>
+R1(config-line)# <span class="cmd">login</span>
+R1(config-line)# <span class="cmd">exec-timeout</span> <span class="num">5 0</span>
+
+<span class="comment">! Show a warning when anyone logs in</span>
+R1(config)# <span class="cmd">banner motd</span> <span class="val"># Authorized users only! #</span></pre>
+      </div>
+    </div>
+    <div class="card">
+      <div class="badge badge-red">Common mistakes</div>
+      <div class="card-title">Watch out for these</div>
+      <div class="warn"><span class="warn-icon">⚠️</span> Never use <code>enable password</code> — it stores the password readable. Always use <code>enable secret</code> which hashes it.</div>
+      <div class="warn"><span class="warn-icon">⚠️</span> If you skip the hostname or domain name, the <code>crypto key generate</code> command won't work.</div>
+      <div class="tip"><span class="tip-icon">✅</span> <code>exec-timeout 5 0</code> means 5 minutes, 0 seconds. After that, an idle session is kicked out automatically — good security practice.</div>
+      <div class="danger"><span class="danger-icon">🚫</span> If you see <code>transport input all</code> — change it immediately. That allows Telnet too.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ VLAN ═══════════════════════════════════ -->
+<div id="vlan" class="section">
+  <div class="section-header">
+    <div class="section-title">VLAN — Virtual Local Area Networks</div>
+    <div class="section-sub">Split one physical switch into multiple separate, isolated networks.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-teal">What is a VLAN?</div>
+    <div class="analogy">
+      <div class="analogy-icon">🏢</div>
+      <div class="analogy-text">
+        Imagine a building with one big open floor. Everyone can hear everyone. <strong>VLANs are like adding walls</strong> — the Accounting team is in Room 10, IT is in Room 20, and Management is in Room 99. Same building, same switches — but they can't talk to each other without going through security (a router).
+      </div>
+    </div>
+    <div class="card-body">VLANs reduce broadcast traffic, improve security, and keep different departments logically separated even though they share the same physical hardware.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="badge badge-teal">Access Port</div>
+      <div class="card-title">One VLAN — for end devices</div>
+      <div class="card-body" style="margin-bottom:.75rem">An access port connects to one device (PC, printer, phone) and belongs to one VLAN only. The device doesn't know VLANs exist.</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Access port setup</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Create the VLANs first</span>
+SW1(config)# <span class="cmd">vlan</span> <span class="num">10</span>
+SW1(config-vlan)# <span class="cmd">name</span> <span class="val">SALES</span>
+SW1(config)# <span class="cmd">vlan</span> <span class="num">20</span>
+SW1(config-vlan)# <span class="cmd">name</span> <span class="val">IT</span>
+SW1(config)# <span class="cmd">vlan</span> <span class="num">99</span>
+SW1(config-vlan)# <span class="cmd">name</span> <span class="val">MANAGEMENT</span>
+
+<span class="comment">! Assign port to a VLAN</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">fa0/1</span>
+SW1(config-if)# <span class="cmd">switchport mode access</span>
+SW1(config-if)# <span class="cmd">switchport access vlan</span> <span class="num">10</span></pre>
+      </div>
+    </div>
+    <div class="card">
+      <div class="badge badge-purple">Trunk Port</div>
+      <div class="card-title">Many VLANs — between switches</div>
+      <div class="card-body" style="margin-bottom:.75rem">A trunk port carries traffic for multiple VLANs between switches or to a router. It tags each frame so the other side knows which VLAN it belongs to.</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Trunk port setup</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Set port as trunk (between switches)</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">g0/1</span>
+SW1(config-if)# <span class="cmd">switchport mode trunk</span>
+SW1(config-if)# <span class="cmd">switchport trunk native vlan</span> <span class="num">99</span>
+SW1(config-if)# <span class="cmd">switchport trunk allowed vlan</span> <span class="num">10,20,99</span>
+
+<span class="comment">! Verify both</span>
+SW1# <span class="cmd">show vlan brief</span>
+SW1# <span class="cmd">show interfaces trunk</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Voice VLAN</div>
+    <div class="card-title">VoIP phones need their own VLAN</div>
+    <div class="analogy">
+      <div class="analogy-icon">📞</div>
+      <div class="analogy-text">Think of voice traffic like an emergency call — it needs its own dedicated lane on the highway so it never gets stuck in regular traffic. <strong>Voice VLAN gives phone traffic priority.</strong></div>
+    </div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">Voice VLAN</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Port connects to both a PC (VLAN 10) and a VoIP phone (VLAN 150)</span>
+SW1(config)# <span class="cmd">vlan</span> <span class="num">150</span>
+SW1(config-vlan)# <span class="cmd">name</span> <span class="val">VOICE</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">fa0/4</span>
+SW1(config-if)# <span class="cmd">switchport mode access</span>
+SW1(config-if)# <span class="cmd">switchport access vlan</span> <span class="num">10</span>
+SW1(config-if)# <span class="cmd">mls qos trust cos</span>
+SW1(config-if)# <span class="cmd">switchport voice vlan</span> <span class="num">150</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ INTER-VLAN ═══════════════════════════════════ -->
+<div id="intervlan" class="section">
+  <div class="section-header">
+    <div class="section-title">Inter-VLAN Routing</div>
+    <div class="section-sub">Allow different VLANs to talk to each other — through a router or Layer 3 switch.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">Why do we need this?</div>
+    <div class="analogy">
+      <div class="analogy-icon">🚪</div>
+      <div class="analogy-text">VLANs put up walls between departments. But sometimes the Accounting (VLAN 10) team needs to send a file to the IT (VLAN 20) team. They can't just walk through the wall — <strong>they have to go through the front desk (the router)</strong>. Inter-VLAN routing is the front desk.
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="badge badge-blue">Method 1 — Router-on-a-Stick</div>
+      <div class="card-title">One router port, many sub-interfaces</div>
+      <div class="card-body" style="margin-bottom:.75rem">The router has one physical cable to the switch, but it splits that cable into logical "sub-interfaces" — one per VLAN. Each sub-interface acts like the gateway for that VLAN.</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Router subinterfaces</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Physical interface must be UP with no IP</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0</span>
+R1(config-if)# <span class="cmd">no shutdown</span>
+
+<span class="comment">! Subinterface for VLAN 10</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0.10</span>
+R1(config-subif)# <span class="cmd">encapsulation dot1Q</span> <span class="num">10</span>
+R1(config-subif)# <span class="cmd">ip address</span> <span class="val">192.168.10.1 255.255.255.0</span>
+
+<span class="comment">! Subinterface for VLAN 20</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0.20</span>
+R1(config-subif)# <span class="cmd">encapsulation dot1Q</span> <span class="num">20</span>
+R1(config-subif)# <span class="cmd">ip address</span> <span class="val">192.168.20.1 255.255.255.0</span>
+
+<span class="comment">! Native VLAN subinterface</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0.99</span>
+R1(config-subif)# <span class="cmd">encapsulation dot1Q</span> <span class="num">99</span> <span class="key">native</span>
+R1(config-subif)# <span class="cmd">ip address</span> <span class="val">192.168.99.1 255.255.255.0</span></pre>
+      </div>
+    </div>
+    <div class="card">
+      <div class="badge badge-green">Method 2 — Layer 3 Switch (SVI)</div>
+      <div class="card-title">No separate router needed</div>
+      <div class="card-body" style="margin-bottom:.75rem">A Layer 3 switch can route traffic between VLANs internally using Switch Virtual Interfaces (SVIs) — one virtual interface per VLAN. Faster and cleaner.</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Layer 3 switch SVIs</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Enable IP routing on the switch — the magic command</span>
+L3SW(config)# <span class="cmd">ip routing</span>
+
+<span class="comment">! Create SVI for VLAN 10</span>
+L3SW(config)# <span class="cmd">interface</span> <span class="val">vlan 10</span>
+L3SW(config-if)# <span class="cmd">ip address</span> <span class="val">192.168.10.1 255.255.255.0</span>
+L3SW(config-if)# <span class="cmd">no shutdown</span>
+
+<span class="comment">! Create SVI for VLAN 20</span>
+L3SW(config)# <span class="cmd">interface</span> <span class="val">vlan 20</span>
+L3SW(config-if)# <span class="cmd">ip address</span> <span class="val">192.168.20.1 255.255.255.0</span>
+L3SW(config-if)# <span class="cmd">no shutdown</span>
+
+<span class="comment">! Routed uplink port (to WAN or router)</span>
+L3SW(config)# <span class="cmd">interface</span> <span class="val">g0/1</span>
+L3SW(config-if)# <span class="cmd">no switchport</span>
+L3SW(config-if)# <span class="cmd">ip address</span> <span class="val">10.0.0.1 255.255.255.252</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Which method to use?</div>
+    <table class="compare-table">
+      <thead><tr><th>Feature</th><th>Router-on-a-Stick</th><th>Layer 3 Switch SVI</th></tr></thead>
+      <tbody>
+        <tr><td>Hardware needed</td><td>Regular router + switch</td><td>Layer 3 switch only</td></tr>
+        <tr><td>Speed</td><td>Slower (all traffic goes to router)</td><td>Faster (routing happens inside switch)</td></tr>
+        <tr><td>Cost</td><td>Lower (existing router)</td><td>Higher (L3 switch costs more)</td></tr>
+        <tr><td>When to use</td><td>Small setup, exam labs</td><td>Enterprise, high traffic</td></tr>
+        <tr><td>Key command</td><td><code>encapsulation dot1Q</code></td><td><code>ip routing</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ ETHERCHANNEL ═══════════════════════════════════ -->
+<div id="etherchannel" class="section">
+  <div class="section-header">
+    <div class="section-title">EtherChannel</div>
+    <div class="section-sub">Bundle multiple physical links into one fast, redundant logical link.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">What is EtherChannel?</div>
+    <div class="analogy">
+      <div class="analogy-icon">🛣️</div>
+      <div class="analogy-text">
+        Imagine a two-lane road between two cities. If one lane closes, traffic slows or stops. <strong>EtherChannel combines those lanes into one big highway.</strong> If one cable fails, traffic shifts to the others automatically — no interruption.
+      </div>
+    </div>
+    <div class="card-body">Without EtherChannel, Spanning Tree Protocol (STP) would block redundant links to prevent loops. EtherChannel lets you use all the cables at once, and STP sees it as just one link.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">The three protocols</div>
+    <table class="compare-table">
+      <thead><tr><th>Protocol</th><th>Who made it</th><th>Modes</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>LACP (802.3ad)</td><td>Industry standard (works with any vendor)</td><td><code>active</code> / <code>passive</code></td><td>Negotiates automatically. At least one side must be active.</td></tr>
+        <tr><td>PAgP</td><td>Cisco only</td><td><code>desirable</code> / <code>auto</code></td><td>Negotiates automatically. At least one side must be desirable.</td></tr>
+        <tr><td>Static (on)</td><td>Any</td><td><code>on</code> / <code>on</code></td><td>No negotiation. Both sides must be set to on.</td></tr>
+      </tbody>
+    </table>
+    <div class="analogy">
+      <div class="analogy-icon">🤝</div>
+      <div class="analogy-text"><strong>active</strong> = "I'll talk to you." <strong>passive</strong> = "I'll listen if you talk." <strong>desirable</strong> = same as active. <strong>auto</strong> = same as passive. Two passive sides = no channel. Two active sides = works fine.</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="badge badge-blue">LACP Configuration</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">LACP — open standard</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Bundle fa0/1 and fa0/2 into one link</span>
+SW1(config)# <span class="cmd">interface range</span> <span class="val">fa0/1-2</span>
+SW1(config-if-range)# <span class="cmd">channel-group</span> <span class="num">1</span> <span class="key">mode</span> <span class="val">active</span>
+SW1(config-if-range)# <span class="cmd">channel-protocol lacp</span>
+
+<span class="comment">! Configure the bundle as a trunk</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">port-channel 1</span>
+SW1(config-if)# <span class="cmd">switchport mode trunk</span>
+SW1(config-if)# <span class="cmd">switchport trunk allowed vlan</span> <span class="num">10,20,99</span>
+
+<span class="comment">! Verify</span>
+SW1# <span class="cmd">show etherchannel summary</span></pre>
+      </div>
+    </div>
+    <div class="card">
+      <div class="badge badge-purple">PAgP Configuration</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">PAgP — Cisco proprietary</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Bundle fa0/3 and fa0/4</span>
+SW1(config)# <span class="cmd">interface range</span> <span class="val">fa0/3-4</span>
+SW1(config-if-range)# <span class="cmd">channel-group</span> <span class="num">2</span> <span class="key">mode</span> <span class="val">desirable</span>
+SW1(config-if-range)# <span class="cmd">channel-protocol pagp</span>
+
+SW1(config)# <span class="cmd">interface</span> <span class="val">port-channel 2</span>
+SW1(config-if)# <span class="cmd">switchport mode trunk</span>
+
+<span class="comment">! Detailed check</span>
+SW1# <span class="cmd">show etherchannel port-channel</span></pre>
+      </div>
+      <div class="danger" style="margin-top:.75rem"><span class="danger-icon">🚫</span> Don't mix LACP on one side and PAgP on the other — they won't understand each other.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-red">Things that will break EtherChannel</div>
+    <div class="card-body">All ports in the bundle must match exactly:</div>
+    <div class="grid3" style="margin-top:.75rem">
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:.75rem;font-size:.85rem;">
+        <div style="color:var(--accent4);font-weight:600;margin-bottom:3px;">Speed & Duplex</div>
+        <div style="color:var(--muted);">All ports must run at the same speed</div>
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:.75rem;font-size:.85rem;">
+        <div style="color:var(--accent4);font-weight:600;margin-bottom:3px;">VLAN membership</div>
+        <div style="color:var(--muted);">Same access VLAN or same trunk allowed VLANs</div>
+      </div>
+      <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:.75rem;font-size:.85rem;">
+        <div style="color:var(--accent4);font-weight:600;margin-bottom:3px;">Mode</div>
+        <div style="color:var(--muted);">All must be access OR all must be trunk</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ DHCP ═══════════════════════════════════ -->
+<div id="dhcp" class="section">
+  <div class="section-header">
+    <div class="section-title">DHCPv4 &amp; Stateless DHCPv6</div>
+    <div class="section-sub">Automatically hand out IP addresses to devices — so you don't have to do it manually.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">What is DHCP?</div>
+    <div class="analogy">
+      <div class="analogy-icon">🏨</div>
+      <div class="analogy-text">
+        DHCP is like a hotel front desk. When you check in, <strong>the front desk assigns you a room number (IP address)</strong>, tells you the rules (gateway, DNS), and how long you can stay (lease time). When you check out, the room is freed up for someone else.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">DHCPv4 — Giving out IPv4 addresses</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">DHCPv4 Server Configuration</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Reserve addresses for routers and servers (don't give these out)</span>
+R1(config)# <span class="cmd">ip dhcp excluded-address</span> <span class="val">192.168.10.1</span> <span class="val">192.168.10.10</span>
+
+<span class="comment">! Create the pool — the "list of available rooms"</span>
+R1(config)# <span class="cmd">ip dhcp pool</span> <span class="val">VLAN10-POOL</span>
+R1(dhcp-config)# <span class="cmd">network</span> <span class="val">192.168.10.0 255.255.255.0</span>
+R1(dhcp-config)# <span class="cmd">default-router</span> <span class="val">192.168.10.1</span>
+R1(dhcp-config)# <span class="cmd">dns-server</span> <span class="val">8.8.8.8</span>
+R1(dhcp-config)# <span class="cmd">domain-name</span> <span class="val">school.com</span>
+R1(dhcp-config)# <span class="cmd">lease</span> <span class="num">7</span>
+
+<span class="comment">! If the DHCP server is on a DIFFERENT subnet (relay agent)</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/1</span>
+R1(config-if)# <span class="cmd">ip helper-address</span> <span class="val">192.168.1.100</span>
+
+<span class="comment">! Check what addresses were given out</span>
+R1# <span class="cmd">show ip dhcp binding</span>
+R1# <span class="cmd">show ip dhcp pool</span></pre>
+    </div>
+    <div class="tip"><span class="tip-icon">✅</span> Always exclude the gateway's IP first. If you don't, DHCP might hand it out to a PC and cause an IP conflict.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-teal">DHCPv6 — Stateless (Dual Stack)</div>
+    <div class="card-title">SLAAC + DHCPv6 working together</div>
+    <div class="analogy">
+      <div class="analogy-icon">🗺️</div>
+      <div class="analogy-text">
+        In stateless DHCPv6, the <strong>router gives you a map of the neighborhood (prefix/network)</strong>, and you figure out your own house number (host portion). Then you ask a DHCPv6 server only for the phone book (DNS server address). The router does most of the work — no full DHCP server needed for addresses.
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">Stateless DHCPv6 Configuration</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Enable IPv6 routing first</span>
+R1(config)# <span class="cmd">ipv6 unicast-routing</span>
+
+<span class="comment">! Assign IPv6 address to interface</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0</span>
+R1(config-if)# <span class="cmd">ipv6 address</span> <span class="val">2001:DB8:ACAD:1::1/64</span>
+R1(config-if)# <span class="cmd">no shutdown</span>
+
+<span class="comment">! O flag = "get Other info (DNS) from DHCPv6 server"</span>
+R1(config-if)# <span class="cmd">ipv6 nd other-config-flag</span>
+
+<span class="comment">! Create the DHCPv6 pool (only gives out DNS, NOT addresses)</span>
+R1(config)# <span class="cmd">ipv6 dhcp pool</span> <span class="val">IPV6-POOL</span>
+R1(config-dhcpv6)# <span class="cmd">dns-server</span> <span class="val">2001:4860:4860::8888</span>
+R1(config-dhcpv6)# <span class="cmd">domain-name</span> <span class="val">school.com</span>
+
+<span class="comment">! Apply the pool to the interface</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0</span>
+R1(config-if)# <span class="cmd">ipv6 dhcp server</span> <span class="val">IPV6-POOL</span></pre>
+    </div>
+
+    <table class="compare-table" style="margin-top:1rem">
+      <thead><tr><th>Type</th><th>Router flag</th><th>Who assigns IPv6 address?</th><th>Who gives DNS?</th></tr></thead>
+      <tbody>
+        <tr><td>SLAAC only</td><td>Neither flag</td><td>Device generates its own</td><td>Router (RA)</td></tr>
+        <tr><td>Stateless DHCPv6</td><td>O flag</td><td>Device generates its own</td><td>DHCPv6 server</td></tr>
+        <tr><td>Stateful DHCPv6</td><td>M flag</td><td>DHCPv6 server assigns it</td><td>DHCPv6 server</td></tr>
+      </tbody>
+    </table>
+    <div class="warn" style="margin-top:.75rem"><span class="warn-icon">⚠️</span> For the exam: stateless = <code>ipv6 nd other-config-flag</code> (O flag). Stateful = <code>ipv6 nd managed-config-flag</code> (M flag).</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ PORT SECURITY ═══════════════════════════════════ -->
+<div id="portsec" class="section">
+  <div class="section-header">
+    <div class="section-title">Port Security</div>
+    <div class="section-sub">Control exactly which devices are allowed to plug into each switch port.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-coral">What is port security?</div>
+    <div class="analogy">
+      <div class="analogy-icon">🪪</div>
+      <div class="analogy-text">
+        Every network device has a unique ID called a <strong>MAC address</strong> — like a fingerprint. Port security is like a <strong>bouncer at a club door</strong>. The bouncer only lets in guests on the list (known MAC addresses). If a stranger tries to plug in, the bouncer can kick them out, warn them, or just refuse entry.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-coral">The three violation modes</div>
+    <table class="compare-table">
+      <thead><tr><th>Mode</th><th>What happens</th><th>Port stays up?</th><th>Logged?</th></tr></thead>
+      <tbody>
+        <tr><td><code>shutdown</code> (default)</td><td>Port is disabled immediately</td><td>No — goes err-disabled</td><td>Yes</td></tr>
+        <tr><td><code>restrict</code></td><td>Drops bad frames, counts them</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td><code>protect</code></td><td>Silently drops bad frames</td><td>Yes</td><td>No</td></tr>
+      </tbody>
+    </table>
+    <div class="tip"><span class="tip-icon">✅</span> Use <code>shutdown</code> for the exam — it's the most secure and it's the default mode.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="badge badge-coral">Basic port security</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Configure port security</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Must be an access port first</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">fa0/1</span>
+SW1(config-if)# <span class="cmd">switchport mode access</span>
+
+<span class="comment">! Enable port security</span>
+SW1(config-if)# <span class="cmd">switchport port-security</span>
+
+<span class="comment">! Allow max 1 device only</span>
+SW1(config-if)# <span class="cmd">switchport port-security maximum</span> <span class="num">1</span>
+
+<span class="comment">! "Sticky" = remember the first device that plugs in</span>
+SW1(config-if)# <span class="cmd">switchport port-security mac-address sticky</span>
+
+<span class="comment">! What to do if a stranger plugs in</span>
+SW1(config-if)# <span class="cmd">switchport port-security violation</span> <span class="val">shutdown</span>
+
+<span class="comment">! Check the result</span>
+SW1# <span class="cmd">show port-security interface fa0/1</span>
+SW1# <span class="cmd">show port-security address</span></pre>
+      </div>
+    </div>
+    <div class="card">
+      <div class="badge badge-red">Recovery & bulk config</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Fix err-disabled + all ports at once</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Bring a shutdown port back to life</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">fa0/1</span>
+SW1(config-if)# <span class="cmd">shutdown</span>
+SW1(config-if)# <span class="cmd">no shutdown</span>
+
+<span class="comment">! Auto-recovery (optional)</span>
+SW1(config)# <span class="cmd">errdisable recovery cause</span> <span class="val">psecure-violation</span>
+SW1(config)# <span class="cmd">errdisable recovery interval</span> <span class="num">30</span>
+
+<span class="comment">! Apply to ALL access ports at once</span>
+SW1(config)# <span class="cmd">interface range</span> <span class="val">fa0/1-24</span>
+SW1(config-if-range)# <span class="cmd">switchport mode access</span>
+SW1(config-if-range)# <span class="cmd">switchport port-security</span>
+SW1(config-if-range)# <span class="cmd">switchport port-security maximum</span> <span class="num">1</span>
+SW1(config-if-range)# <span class="cmd">switchport port-security mac-address sticky</span>
+SW1(config-if-range)# <span class="cmd">switchport port-security violation</span> <span class="val">shutdown</span>
+
+<span class="comment">! Shutdown all unused ports (security best practice)</span>
+SW1(config-if-range)# <span class="cmd">shutdown</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ STP ═══════════════════════════════════ -->
+<div id="stp" class="section">
+  <div class="section-header">
+    <div class="section-title">Stopping STP Attacks</div>
+    <div class="section-sub">Protect your network's Spanning Tree from attackers trying to hijack traffic.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-purple">What is STP and why would someone attack it?</div>
+    <div class="analogy">
+      <div class="analogy-icon">👑</div>
+      <div class="analogy-text">
+        Spanning Tree Protocol (STP) elects one switch to be the "king" (Root Bridge) of the network. All other switches defer to it. <strong>An attacker can plug in a rogue switch and claim to be king</strong> by sending fake election messages (BPDUs). Once it's king, all traffic flows through it — and the attacker can see everything.
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="badge badge-green">PortFast</div>
+      <div class="card-title">Skip the STP waiting game for PCs</div>
+      <div class="card-body" style="margin-bottom:.75rem">Normally, when a device plugs in, STP makes it wait up to 30 seconds before passing traffic. PortFast skips this wait — but only safe to use on ports connected to end devices (PCs, printers), never between switches.</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">PortFast</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! On a single access port</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">fa0/1</span>
+SW1(config-if)# <span class="cmd">spanning-tree portfast</span>
+
+<span class="comment">! On ALL access ports (global)</span>
+SW1(config)# <span class="cmd">spanning-tree portfast default</span></pre>
+      </div>
+      <div class="danger"><span class="danger-icon">🚫</span> Never enable PortFast on a trunk port or on a port connecting to another switch — it can cause loops.</div>
+    </div>
+    <div class="card">
+      <div class="badge badge-red">BPDU Guard</div>
+      <div class="card-title">Shut down if a switch tries to connect</div>
+      <div class="card-body" style="margin-bottom:.75rem">BPDU Guard watches for switch messages (BPDUs). If it sees one on an access port, something suspicious is happening — a switch or a rogue device is plugged in. The port is immediately disabled.</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">BPDU Guard</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! On a single port</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">fa0/1</span>
+SW1(config-if)# <span class="cmd">spanning-tree bpduguard enable</span>
+
+<span class="comment">! Globally — applies to all PortFast ports automatically</span>
+SW1(config)# <span class="cmd">spanning-tree portfast bpduguard default</span></pre>
+      </div>
+      <div class="tip"><span class="tip-icon">✅</span> Always pair PortFast with BPDU Guard. PortFast + BPDU Guard = fast connections + protection.</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="badge badge-blue">Root Guard</div>
+      <div class="card-title">No one can steal the crown</div>
+      <div class="card-body" style="margin-bottom:.75rem">Place Root Guard on ports that should never receive a "superior" election message. If they do, that port is blocked until the suspicious messages stop.</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Root Guard</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Place on ports facing the access layer / downstream</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">g0/1</span>
+SW1(config-if)# <span class="cmd">spanning-tree guard root</span>
+
+<span class="comment">! Check STP status</span>
+SW1# <span class="cmd">show spanning-tree vlan 10</span></pre>
+      </div>
+    </div>
+    <div class="card">
+      <div class="badge badge-teal">Make your switch the Root</div>
+      <div class="card-title">Control who wins the election</div>
+      <div class="card-body" style="margin-bottom:.75rem">Instead of letting STP pick randomly, you decide which switch should be the root bridge. Lower priority = more likely to win.</div>
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-label">Root bridge control</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><span class="comment">! Easy way — let IOS pick the best priority</span>
+SW1(config)# <span class="cmd">spanning-tree vlan</span> <span class="num">10</span> <span class="key">root</span> <span class="val">primary</span>
+SW1(config)# <span class="cmd">spanning-tree vlan</span> <span class="num">10</span> <span class="key">root</span> <span class="val">secondary</span>
+
+<span class="comment">! Manual way — must be a multiple of 4096</span>
+SW1(config)# <span class="cmd">spanning-tree vlan</span> <span class="num">10</span> <span class="key">priority</span> <span class="num">4096</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ WIFI ═══════════════════════════════════ -->
+<div id="wifi" class="section">
+  <div class="section-header">
+    <div class="section-title">WiFi Configuration — Item 7</div>
+    <div class="section-sub">Set up wireless access through the router's web interface in Packet Tracer.</div>
+  </div>
+
+  <div class="wifi-card">
+    <div class="badge badge-green">Target Configuration</div>
+    <div class="wifi-ssid">School WIFI 2.4</div>
+    <div class="wifi-detail">
+      <div class="wifi-item">
+        <div class="wifi-item-label">Security</div>
+        <div class="wifi-item-value">WPA2 Personal</div>
+      </div>
+      <div class="wifi-item">
+        <div class="wifi-item-label">Encryption</div>
+        <div class="wifi-item-value">AES</div>
+      </div>
+      <div class="wifi-item">
+        <div class="wifi-item-label">Password</div>
+        <div class="wifi-item-value">schoolwifi</div>
+      </div>
+      <div class="wifi-item">
+        <div class="wifi-item-label">Channel</div>
+        <div class="wifi-item-value">10</div>
+      </div>
+      <div class="wifi-item">
+        <div class="wifi-item-label">5GHz-1 &amp; 5GHz-2</div>
+        <div class="wifi-item-value">Disabled</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-teal">Step 1 — Open the router's web interface</div>
+    <div class="analogy">
+      <div class="analogy-icon">🌐</div>
+      <div class="analogy-text">The wireless router has a built-in website for settings. <strong>You visit it like a regular webpage</strong> by typing the router's IP in a browser. Think of it like visiting your home router's settings page.</div>
+    </div>
+    <ol class="steps">
+      <li>Click on a <strong>PC connected to the router</strong> → go to <strong>Desktop</strong> → <strong>Web Browser</strong></li>
+      <li>Type the router's IP — usually <strong>192.168.0.1</strong> or <strong>192.168.1.1</strong></li>
+      <li>Log in with <strong>admin / admin</strong> (default credentials in Packet Tracer)</li>
+    </ol>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="badge badge-blue">Step 2 — SSID and Channel</div>
+      <ol class="steps">
+        <li>Click <strong>Wireless</strong> tab at the top</li>
+        <li>Click <strong>Basic Wireless Settings</strong></li>
+        <li>Change <strong>Network Name (SSID)</strong> to <code>School WIFI 2.4</code></li>
+        <li>Find <strong>5GHz-1</strong> radio → change from <code>Auto</code> to <code>Disabled</code></li>
+        <li>Find <strong>5GHz-2</strong> radio → change from <code>Auto</code> to <code>Disabled</code></li>
+        <li>Set <strong>Channel</strong> to <code>10</code> under the 2.4GHz section</li>
+        <li>Click <strong>Save Settings</strong></li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="badge badge-coral">Step 3 — Security &amp; Password</div>
+      <ol class="steps">
+        <li>Still in the <strong>Wireless</strong> tab → click <strong>Wireless Security</strong></li>
+        <li>Set <strong>Security Mode</strong> to <code>WPA2 Personal</code></li>
+        <li>Set <strong>Encryption</strong> to <code>AES</code></li>
+        <li>Set <strong>Passphrase</strong> to <code>schoolwifi</code></li>
+        <li>Click <strong>Save Settings</strong></li>
+      </ol>
+      <div class="tip" style="margin-top:.75rem"><span class="tip-icon">✅</span> AES is always better than TKIP. If you see both options, always pick AES.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Step 4 — Connect the Laptop</div>
+    <div class="warn"><span class="warn-icon">⚠️</span> First, make sure the laptop has a wireless card. Click the laptop → <strong>Physical</strong> tab → power it off → remove the wired Ethernet module → insert <code>WPC300N</code> → power it back on.</div>
+    <ol class="steps" style="margin-top:.75rem">
+      <li>Click the <strong>Laptop</strong> → <strong>Desktop</strong> tab → <strong>PC Wireless</strong></li>
+      <li>Go to the <strong>Connect</strong> tab and look for <code>School WIFI 2.4</code> in the list</li>
+      <li>Click it → click <strong>Connect</strong></li>
+      <li>Enter the password <code>schoolwifi</code> when asked</li>
+      <li>Check the <strong>Link Information</strong> tab to confirm the connection</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-purple">Know your WiFi security types for the exam</div>
+    <table class="compare-table">
+      <thead><tr><th>Standard</th><th>Encryption</th><th>Status</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>WEP</td><td>RC4</td><td style="color:#fb7185">Broken ❌</td><td>Cracked in minutes, never use</td></tr>
+        <tr><td>WPA Personal</td><td>TKIP</td><td style="color:#fbbf24">Deprecated ⚠️</td><td>Old, replaced by WPA2</td></tr>
+        <tr><td>WPA2 Personal</td><td>AES/CCMP</td><td style="color:#6ee7b7">Current ✅</td><td>Standard for home/small office, uses a shared password</td></tr>
+        <tr><td>WPA2 Enterprise</td><td>AES + RADIUS</td><td style="color:#6ee7b7">Current ✅</td><td>Uses a login server (802.1X), each user has their own credentials</td></tr>
+        <tr><td>WPA3</td><td>SAE</td><td style="color:#6ee7b7">Newest ✅</td><td>Strongest handshake, protects against password guessing</td></tr>
+      </tbody>
+    </table>
+    <div class="tip"><span class="tip-icon">✅</span> For this exam: <strong>WPA2 Personal + AES</strong> is the right answer for a home or school wireless setup.</div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  Built with ❤️ for the exam &nbsp;·&nbsp; <span>NetReview v1.0</span> &nbsp;·&nbsp; Good luck everyone!
+</footer>
+
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 112, behavior: 'smooth' });
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// Reading progress bar
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const scrolled = (doc.scrollTop || document.body.scrollTop);
+  const total = doc.scrollHeight - doc.clientHeight;
+  const progress = total > 0 ? scrolled / total : 0;
+  document.getElementById('progress').style.transform = `scaleX(${progress})`;
+});
+</script>
+</body>
+</html>
