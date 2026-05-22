@@ -202,6 +202,7 @@ main { max-width: 960px; margin: 0 auto; padding: 2.5rem 2rem 5rem; }
 .badge-red { background: rgba(244,63,94,0.12); color: #fb7185; }
 .badge-purple { background: rgba(168,85,247,0.12); color: #c084fc; }
 .badge-teal { background: rgba(20,184,166,0.12); color: #2dd4bf; }
+.badge-coral { background: rgba(251,113,133,0.12); color: #fb7185; }
 
 /* ── CODE BLOCKS ── */
 .code-block {
@@ -417,8 +418,8 @@ footer span { color: var(--accent2); }
   <h1>Master the exam.<br><em>One topic at a time.</em></h1>
   <p>Everything you need to configure networks like a pro — plain language, real analogies, and every CLI command you'll actually use.</p>
   <div class="hero-stats">
-    <div class="stat"><span class="stat-num">7</span><span class="stat-label">Topics covered</span></div>
-    <div class="stat"><span class="stat-num">40+</span><span class="stat-label">CLI commands</span></div>
+    <div class="stat"><span class="stat-num">13</span><span class="stat-label">Topics covered</span></div>
+    <div class="stat"><span class="stat-num">80+</span><span class="stat-label">CLI commands</span></div>
     <div class="stat"><span class="stat-num">100%</span><span class="stat-label">Exam ready</span></div>
   </div>
 </div>
@@ -432,6 +433,12 @@ footer span { color: var(--accent2); }
   <button class="nav-btn" onclick="show('portsec', this)">🛡 Port Security</button>
   <button class="nav-btn" onclick="show('stp', this)">🌳 STP Defense</button>
   <button class="nav-btn" onclick="show('wifi', this)">📶 WiFi (Item 7)</button>
+  <button class="nav-btn" onclick="show('topology', this)">🗺 Topology Context</button>
+  <button class="nav-btn" onclick="show('dhcpv6full', this)">🌐 Full DHCPv6</button>
+  <button class="nav-btn" onclick="show('portsecdeep', this)">🔐 Port Sec Deep</button>
+  <button class="nav-btn" onclick="show('troubleshoot', this)">🔧 Troubleshooting</button>
+  <button class="nav-btn" onclick="show('verify', this)">✅ Verification Flow</button>
+  <button class="nav-btn" onclick="show('etherbroke', this)">💥 EtherChannel Breaks</button>
 </div>
 
 <main>
@@ -1191,10 +1198,750 @@ SW1(config)# <span class="cmd">spanning-tree vlan</span> <span class="num">10</s
   </div>
 </div>
 
+
+<!-- ═══════════════════════════════════ TOPOLOGY CONTEXT ═══════════════════════════════════ -->
+<div id="topology" class="section">
+  <div class="section-header">
+    <div class="section-title">Topology Context</div>
+    <div class="section-sub">Commands alone aren't enough. Here's how everything connects in a real exam topology.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Why this matters</div>
+    <div class="analogy">
+      <div class="analogy-icon">🗺️</div>
+      <div class="analogy-text">
+        You walk into an exam and see a diagram with 2 routers, 3 switches, 6 PCs, and a server. The question says "configure inter-VLAN routing and DHCP." <strong>Which device gets what config? In what order do you start?</strong> That's what this section trains — reading the topology before touching any command.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">The standard 7-device exam topology</div>
+    <div class="card-title">How devices typically connect in your exam</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">Typical topology layout</span></div>
+      <pre><span class="comment">Internet/Cloud
+      |
+   [Router R1]          ← SSH configured here, DHCP server here,
+      |                   default route here
+  [Core Switch SW1]     ← Trunk ports, VLANs created here,
+    /        \            EtherChannel to SW2, STP root bridge
+[SW2]       [SW3]       ← Access layer switches, access ports,
+  |            |          port security here, PortFast here
+[PCs]        [PCs]      ← End devices, get IPs from DHCP
+
+[Wireless Router]       ← Connected to SW1 or R1,
+      |                   Item 7 WiFi config here
+   [Laptop]             ← Connects via WiFi</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-teal">Rule 1 — Read before you type</div>
+    <div class="card-title">Ask these questions about every topology</div>
+    <ol class="steps">
+      <li><strong>Where is the router?</strong> That's where DHCP server, SSH, and default route go.</li>
+      <li><strong>Which switch is in the middle (core)?</strong> VLANs are created there. Trunk ports face up (to router) and down (to access switches). STP root goes here.</li>
+      <li><strong>Which switches connect to end devices?</strong> Those get access ports, port security, PortFast, and BPDU Guard.</li>
+      <li><strong>Are there two parallel cables between switches?</strong> That's your EtherChannel bundle.</li>
+      <li><strong>Is there a wireless router?</strong> That's your WiFi item — separate from the main switches.</li>
+      <li><strong>Is there a server icon?</strong> Check if it's a DHCP relay target or a DNS server.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-purple">Rule 2 — Configure in the right order</div>
+    <div class="card-title">This order prevents most mistakes</div>
+    <div class="grid2">
+      <div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--accent2);margin-bottom:.75rem;letter-spacing:.05em;">SWITCH CONFIGURATION ORDER</div>
+        <ol class="steps">
+          <li>Create all VLANs on all switches</li>
+          <li>Set trunk ports between switches</li>
+          <li>Set access ports with correct VLAN</li>
+          <li>Configure EtherChannel (before STP)</li>
+          <li>Set STP root bridge on core switch</li>
+          <li>Add PortFast + BPDU Guard on access ports</li>
+          <li>Add port security on access ports</li>
+        </ol>
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:.75rem;letter-spacing:.05em;">ROUTER CONFIGURATION ORDER</div>
+        <ol class="steps">
+          <li>Set hostname + domain name</li>
+          <li>Generate RSA key, enable SSH v2</li>
+          <li>Configure subinterfaces (one per VLAN)</li>
+          <li>Set up DHCP pools (one per VLAN)</li>
+          <li>Add default route to the internet</li>
+          <li>Configure IPv6 if dual-stack required</li>
+        </ol>
+      </div>
+    </div>
+    <div class="tip"><span class="tip-icon">✅</span> Always finish switch configs before router configs. Trunk links must be up before DHCP relay or inter-VLAN routing will work.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-red">Rule 3 — Common topology traps</div>
+    <table class="compare-table">
+      <thead><tr><th>What you see</th><th>What it means</th><th>Mistake to avoid</th></tr></thead>
+      <tbody>
+        <tr><td>Two cables between switches</td><td>EtherChannel</td><td>Don't configure them as separate trunks — STP will block one</td></tr>
+        <tr><td>Router connected to core switch</td><td>Router-on-a-Stick setup</td><td>The switch port facing the router must be a trunk, not access</td></tr>
+        <tr><td>PC and phone on same port</td><td>Data + Voice VLAN needed</td><td>Don't forget <code>switchport voice vlan</code></td></tr>
+        <tr><td>Server in its own VLAN</td><td>Separate DHCP pool needed</td><td>Exclude the server's IP from the pool first</td></tr>
+        <tr><td>Laptop with wireless symbol</td><td>WiFi item</td><td>Laptop needs WPC300N card or it can't connect wirelessly</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ FULL DHCPv6 ═══════════════════════════════════ -->
+<div id="dhcpv6full" class="section">
+  <div class="section-header">
+    <div class="section-title">Full DHCPv6 — All Three Modes</div>
+    <div class="section-sub">Stateless, Stateful, and full Dual-Stack. Know all three so nothing surprises you.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">The three DHCPv6 modes — side by side</div>
+    <div class="analogy">
+      <div class="analogy-icon">🏠</div>
+      <div class="analogy-text">
+        Think of moving into a new neighborhood. <strong>SLAAC only</strong>: the city gives you a street name and you pick your own house number. <strong>Stateless DHCPv6</strong>: same, but the city also hands you a phone book (DNS). <strong>Stateful DHCPv6</strong>: the city assigns you a specific house number AND gives you the phone book — they track who lives where.
+      </div>
+    </div>
+    <table class="compare-table" style="margin-top:1rem">
+      <thead><tr><th>Mode</th><th>Router flag</th><th>Address source</th><th>DNS source</th><th>Server tracks addresses?</th></tr></thead>
+      <tbody>
+        <tr><td>SLAAC only</td><td>Neither</td><td>Device makes its own</td><td>Router RA</td><td>No</td></tr>
+        <tr><td>Stateless DHCPv6</td><td>O flag</td><td>Device makes its own</td><td>DHCPv6 server</td><td>No</td></tr>
+        <tr><td>Stateful DHCPv6</td><td>M flag</td><td>DHCPv6 server assigns it</td><td>DHCPv6 server</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-teal">Mode 1 — SLAAC Only (no DHCPv6 server needed)</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">SLAAC — router does everything</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Enable IPv6 routing on the router</span>
+R1(config)# <span class="cmd">ipv6 unicast-routing</span>
+
+<span class="comment">! Assign IPv6 address — router advertises this prefix automatically</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0</span>
+R1(config-if)# <span class="cmd">ipv6 address</span> <span class="val">2001:DB8:ACAD:1::1/64</span>
+R1(config-if)# <span class="cmd">no shutdown</span>
+
+<span class="comment">! No M flag, no O flag — devices use SLAAC to build their own address</span>
+<span class="comment">! Devices use the router's IPv6 address as their DNS (or get none)</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">Mode 2 — Stateless DHCPv6 (O flag)</div>
+    <div class="card-body" style="margin-bottom:.75rem">Device generates its own IPv6 address using SLAAC. The DHCPv6 server only provides extra info like DNS. The server keeps NO record of who has what address.</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">Stateless DHCPv6 — O flag</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Enable IPv6 routing</span>
+R1(config)# <span class="cmd">ipv6 unicast-routing</span>
+
+<span class="comment">! Interface config</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0</span>
+R1(config-if)# <span class="cmd">ipv6 address</span> <span class="val">2001:DB8:ACAD:1::1/64</span>
+R1(config-if)# <span class="cmd">no shutdown</span>
+
+<span class="comment">! O flag = "Other config available from DHCPv6" (DNS only)</span>
+R1(config-if)# <span class="cmd">ipv6 nd other-config-flag</span>
+
+<span class="comment">! Create pool — DNS info only, no address range</span>
+R1(config)# <span class="cmd">ipv6 dhcp pool</span> <span class="val">STATELESS-POOL</span>
+R1(config-dhcpv6)# <span class="cmd">dns-server</span> <span class="val">2001:4860:4860::8888</span>
+R1(config-dhcpv6)# <span class="cmd">domain-name</span> <span class="val">school.com</span>
+
+<span class="comment">! Apply pool to interface</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0</span>
+R1(config-if)# <span class="cmd">ipv6 dhcp server</span> <span class="val">STATELESS-POOL</span>
+
+<span class="comment">! Verify</span>
+R1# <span class="cmd">show ipv6 dhcp pool</span>
+R1# <span class="cmd">show ipv6 interface g0/0</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-purple">Mode 3 — Stateful DHCPv6 (M flag)</div>
+    <div class="card-body" style="margin-bottom:.75rem">The DHCPv6 server assigns the full IPv6 address AND provides DNS. The server tracks every lease — just like DHCPv4. Use this when you need full control over who gets which address.</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">Stateful DHCPv6 — M flag</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Enable IPv6 routing</span>
+R1(config)# <span class="cmd">ipv6 unicast-routing</span>
+
+<span class="comment">! Interface config</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0</span>
+R1(config-if)# <span class="cmd">ipv6 address</span> <span class="val">2001:DB8:ACAD:1::1/64</span>
+R1(config-if)# <span class="cmd">no shutdown</span>
+
+<span class="comment">! M flag = "Managed — get EVERYTHING from DHCPv6 server"</span>
+R1(config-if)# <span class="cmd">ipv6 nd managed-config-flag</span>
+
+<span class="comment">! Create pool — includes address range this time</span>
+R1(config)# <span class="cmd">ipv6 dhcp pool</span> <span class="val">STATEFUL-POOL</span>
+R1(config-dhcpv6)# <span class="cmd">address prefix</span> <span class="val">2001:DB8:ACAD:1::/64</span> <span class="key">lifetime</span> <span class="num">172800 86400</span>
+R1(config-dhcpv6)# <span class="cmd">dns-server</span> <span class="val">2001:4860:4860::8888</span>
+R1(config-dhcpv6)# <span class="cmd">domain-name</span> <span class="val">school.com</span>
+
+<span class="comment">! Apply pool to interface</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0</span>
+R1(config-if)# <span class="cmd">ipv6 dhcp server</span> <span class="val">STATEFUL-POOL</span>
+
+<span class="comment">! Verify bindings (who got what address)</span>
+R1# <span class="cmd">show ipv6 dhcp binding</span>
+R1# <span class="cmd">show ipv6 dhcp pool</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Full Dual-Stack — IPv4 + IPv6 together</div>
+    <div class="card-title">One interface serving both address families</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">Dual-stack interface (both v4 and v6)</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Same interface gets both an IPv4 and IPv6 address</span>
+R1(config)# <span class="cmd">interface</span> <span class="val">g0/0</span>
+R1(config-if)# <span class="cmd">ip address</span> <span class="val">192.168.10.1 255.255.255.0</span>
+R1(config-if)# <span class="cmd">ipv6 address</span> <span class="val">2001:DB8:ACAD:1::1/64</span>
+R1(config-if)# <span class="cmd">ipv6 nd other-config-flag</span>
+R1(config-if)# <span class="cmd">no shutdown</span>
+
+<span class="comment">! DHCPv4 pool for the same subnet</span>
+R1(config)# <span class="cmd">ip dhcp excluded-address</span> <span class="val">192.168.10.1</span> <span class="val">192.168.10.10</span>
+R1(config)# <span class="cmd">ip dhcp pool</span> <span class="val">V4-POOL</span>
+R1(dhcp-config)# <span class="cmd">network</span> <span class="val">192.168.10.0 255.255.255.0</span>
+R1(dhcp-config)# <span class="cmd">default-router</span> <span class="val">192.168.10.1</span>
+R1(dhcp-config)# <span class="cmd">dns-server</span> <span class="val">8.8.8.8</span>
+
+<span class="comment">! DHCPv6 pool for the same subnet (stateless)</span>
+R1(config)# <span class="cmd">ipv6 dhcp pool</span> <span class="val">V6-POOL</span>
+R1(config-dhcpv6)# <span class="cmd">dns-server</span> <span class="val">2001:4860:4860::8888</span>
+R1(config-if)# <span class="cmd">ipv6 dhcp server</span> <span class="val">V6-POOL</span>
+
+<span class="comment">! Result: PCs get both a 192.168.10.x AND a 2001:DB8... address</span></pre>
+    </div>
+    <div class="tip"><span class="tip-icon">✅</span> Dual-stack means the device uses IPv4 AND IPv6 at the same time. You configure both pools on the same interface — they don't conflict.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ PORT SECURITY DEEP ═══════════════════════════════════ -->
+<div id="portsecdeep" class="section">
+  <div class="section-header">
+    <div class="section-title">Port Security — The Full Picture</div>
+    <div class="section-sub">Not every port gets the same config. Know which ports get what — and why.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-coral">The golden rule</div>
+    <div class="analogy">
+      <div class="analogy-icon">🚦</div>
+      <div class="analogy-text">
+        Port security only works on <strong>access ports</strong>. Trunk ports carry many VLANs and many MAC addresses — you can't limit them to 1 or 2 MACs. Trying to enable port security on a trunk port will either fail or break things. <strong>Same command, different ports, very different results.</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">Port type decision guide</div>
+    <table class="compare-table">
+      <thead><tr><th>Port type</th><th>Connects to</th><th>Port security?</th><th>PortFast?</th><th>BPDU Guard?</th></tr></thead>
+      <tbody>
+        <tr><td>Access port — PC/Printer</td><td>End device</td><td style="color:#6ee7b7">✅ Yes — max 1</td><td style="color:#6ee7b7">✅ Yes</td><td style="color:#6ee7b7">✅ Yes</td></tr>
+        <tr><td>Access port — VoIP phone</td><td>Phone + PC daisy chain</td><td style="color:#6ee7b7">✅ Yes — max 2</td><td style="color:#6ee7b7">✅ Yes</td><td style="color:#6ee7b7">✅ Yes</td></tr>
+        <tr><td>Trunk port — to another switch</td><td>Switch</td><td style="color:#fb7185">❌ No</td><td style="color:#fb7185">❌ No</td><td style="color:#fb7185">❌ No</td></tr>
+        <tr><td>Trunk port — to router</td><td>Router (ROAS)</td><td style="color:#fb7185">❌ No</td><td style="color:#fb7185">❌ No</td><td style="color:#fb7185">❌ No</td></tr>
+        <tr><td>EtherChannel member port</td><td>Bundled to switch</td><td style="color:#fb7185">❌ No</td><td style="color:#fb7185">❌ No</td><td style="color:#fb7185">❌ No</td></tr>
+        <tr><td>Unused/empty port</td><td>Nothing</td><td style="color:#fbbf24">⚠️ Shutdown it</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-teal">The correct "all ports" configuration</div>
+    <div class="card-title">How to secure a full switch properly</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">Full switch port security config</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! ── STEP 1: Trunk ports (to other switches/router) ──
+! These carry many MACs — NO port security, just harden the trunk</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">g0/1</span>
+SW1(config-if)# <span class="cmd">switchport mode trunk</span>
+SW1(config-if)# <span class="cmd">switchport trunk native vlan</span> <span class="num">99</span>
+SW1(config-if)# <span class="cmd">switchport trunk allowed vlan</span> <span class="num">10,20,99</span>
+SW1(config-if)# <span class="cmd">spanning-tree guard root</span>
+<span class="comment">! No port-security here ← important</span>
+
+<span class="comment">! ── STEP 2: Access ports with PCs — port security ON ──</span>
+SW1(config)# <span class="cmd">interface range</span> <span class="val">fa0/1-10</span>
+SW1(config-if-range)# <span class="cmd">switchport mode access</span>
+SW1(config-if-range)# <span class="cmd">switchport access vlan</span> <span class="num">10</span>
+SW1(config-if-range)# <span class="cmd">spanning-tree portfast</span>
+SW1(config-if-range)# <span class="cmd">spanning-tree bpduguard enable</span>
+SW1(config-if-range)# <span class="cmd">switchport port-security</span>
+SW1(config-if-range)# <span class="cmd">switchport port-security maximum</span> <span class="num">1</span>
+SW1(config-if-range)# <span class="cmd">switchport port-security mac-address sticky</span>
+SW1(config-if-range)# <span class="cmd">switchport port-security violation</span> <span class="val">shutdown</span>
+
+<span class="comment">! ── STEP 3: VoIP ports — allow max 2 MACs (phone + PC) ──</span>
+SW1(config)# <span class="cmd">interface</span> <span class="val">fa0/11</span>
+SW1(config-if)# <span class="cmd">switchport mode access</span>
+SW1(config-if)# <span class="cmd">switchport access vlan</span> <span class="num">10</span>
+SW1(config-if)# <span class="cmd">switchport voice vlan</span> <span class="num">150</span>
+SW1(config-if)# <span class="cmd">mls qos trust cos</span>
+SW1(config-if)# <span class="cmd">spanning-tree portfast</span>
+SW1(config-if)# <span class="cmd">switchport port-security</span>
+SW1(config-if)# <span class="cmd">switchport port-security maximum</span> <span class="num">2</span>
+SW1(config-if)# <span class="cmd">switchport port-security mac-address sticky</span>
+SW1(config-if)# <span class="cmd">switchport port-security violation</span> <span class="val">restrict</span>
+<span class="comment">! Use restrict for VoIP — shutdown would kill the phone call</span>
+
+<span class="comment">! ── STEP 4: Unused ports — shut them down completely ──</span>
+SW1(config)# <span class="cmd">interface range</span> <span class="val">fa0/20-24</span>
+SW1(config-if-range)# <span class="cmd">switchport mode access</span>
+SW1(config-if-range)# <span class="cmd">switchport access vlan</span> <span class="num">999</span>
+SW1(config-if-range)# <span class="cmd">shutdown</span></pre>
+    </div>
+    <div class="warn"><span class="warn-icon">⚠️</span> Unused ports should be placed in a "black hole" VLAN (like VLAN 999) that isn't routed to anything, then shut down. Two layers of protection.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-red">What "sticky" actually does</div>
+    <div class="analogy">
+      <div class="analogy-icon">🖨️</div>
+      <div class="analogy-text">
+        Sticky MAC learning is like a guest list that writes itself. The <strong>first device to plug in gets added to the list automatically</strong>. If you save the config (<code>write memory</code>), that MAC is remembered even after a reboot. Any other device that plugs in after that is a stranger — and gets the violation action.
+      </div>
+    </div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">Check what sticky learned</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! See all secured MAC addresses and which port they're on</span>
+SW1# <span class="cmd">show port-security address</span>
+
+<span class="comment">! See the status of a specific port</span>
+SW1# <span class="cmd">show port-security interface fa0/1</span>
+
+<span class="comment">! Important fields to read in the output:</span>
+<span class="comment">! Port Status: SecureUp (good) | err-disabled (violated)</span>
+<span class="comment">! Violation Count: how many bad frames were caught</span>
+<span class="comment">! Last Source Address: the MAC that triggered the violation</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ TROUBLESHOOTING ═══════════════════════════════════ -->
+<div id="troubleshoot" class="section">
+  <div class="section-header">
+    <div class="section-title">Troubleshooting Commands</div>
+    <div class="section-sub">Something's broken. Here's exactly what to run and what to look for in the output.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-red">The troubleshooting mindset</div>
+    <div class="analogy">
+      <div class="analogy-icon">🔦</div>
+      <div class="analogy-text">
+        When something doesn't work, don't guess and keep typing commands. <strong>Troubleshooting is like tracing a water pipe.</strong> Start at one end (the PC), follow the path (switch → trunk → router), and look for where the flow stops. The first broken link is your problem.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">VLAN & Trunk troubleshooting</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">VLAN not working? Run these</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! See all VLANs and which ports are in them</span>
+SW1# <span class="cmd">show vlan brief</span>
+<span class="comment">! Look for: Is your VLAN listed? Is the port assigned to it?
+! Common mistake: port shows as VLAN 1 (default) — you forgot to assign it</span>
+
+<span class="comment">! See trunk ports and what VLANs they carry</span>
+SW1# <span class="cmd">show interfaces trunk</span>
+<span class="comment">! Look for: Is your VLAN in "VLANs allowed and active"?
+! Common mistake: VLAN not in allowed list — add it with:
+! switchport trunk allowed vlan add 10</span>
+
+<span class="comment">! Check a specific interface</span>
+SW1# <span class="cmd">show interfaces fa0/1 switchport</span>
+<span class="comment">! Look for: Administrative Mode and Operational Mode
+! They must both say "access" or both say "trunk"
+! Mismatch = no traffic</span>
+
+<span class="comment">! Check if native VLANs match on both ends</span>
+SW1# <span class="cmd">show interfaces trunk</span>
+<span class="comment">! Native VLAN mismatch causes a CDP warning and drops untagged traffic</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">Inter-VLAN routing troubleshooting</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">PCs can't ping other VLANs? Run these</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Check if subinterfaces are up</span>
+R1# <span class="cmd">show ip interface brief</span>
+<span class="comment">! Look for: g0/0.10, g0/0.20 should show "up/up"
+! If they show "down/down" — the physical interface (g0/0) is probably shutdown</span>
+
+<span class="comment">! Check routing table — can the router see all subnets?</span>
+R1# <span class="cmd">show ip route</span>
+<span class="comment">! Look for: connected routes (C) for each VLAN subnet
+! If a subnet is missing — the subinterface wasn't configured or is down</span>
+
+<span class="comment">! Test reachability from the router itself</span>
+R1# <span class="cmd">ping 192.168.10.1</span>
+R1# <span class="cmd">ping 192.168.20.1</span>
+<span class="comment">! If router can ping its own subinterfaces but PC can't reach them:
+! → PC's default gateway is probably wrong
+! → Or the switch trunk isn't passing that VLAN</span>
+
+<span class="comment">! On a Layer 3 switch — verify routing is enabled</span>
+L3SW# <span class="cmd">show running-config | include ip routing</span>
+<span class="comment">! If you see nothing — you forgot "ip routing" and nothing will route</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-teal">DHCP troubleshooting</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">PC not getting an IP? Run these</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Check the DHCP pool config</span>
+R1# <span class="cmd">show ip dhcp pool</span>
+<span class="comment">! Look for: Total addresses, Leased addresses, Available addresses
+! If Available = 0 — pool is exhausted, increase the range</span>
+
+<span class="comment">! See what IPs were assigned</span>
+R1# <span class="cmd">show ip dhcp binding</span>
+<span class="comment">! If empty and PCs have 169.x.x.x self-assigned IPs:
+! → Pool not configured correctly, or PC can't reach DHCP server</span>
+
+<span class="comment">! Check for DHCP conflicts</span>
+R1# <span class="cmd">show ip dhcp conflict</span>
+<span class="comment">! If you see entries here — an IP was given out but it was already in use
+! Clear it with: clear ip dhcp conflict *</span>
+
+<span class="comment">! If DHCP server is on different subnet — verify relay</span>
+R1# <span class="cmd">show running-config | include helper</span>
+<span class="comment">! Must show the DHCP server's IP. If missing:
+! interface g0/1
+!   ip helper-address 10.0.0.100</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-purple">SSH & Connectivity troubleshooting</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">Can't SSH in? Run these</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Check if SSH is running and what version</span>
+R1# <span class="cmd">show ip ssh</span>
+<span class="comment">! If it says "SSH Disabled" — you haven't generated the RSA key yet
+! Or domain name is missing. Run: crypto key generate rsa modulus 2048</span>
+
+<span class="comment">! Check VTY line configuration</span>
+R1# <span class="cmd">show running-config | section line vty</span>
+<span class="comment">! Must show: transport input ssh
+! If it shows: transport input all — Telnet is also allowed (security risk)
+! If it shows: transport input none — nobody can remote in at all</span>
+
+<span class="comment">! Check active SSH sessions</span>
+R1# <span class="cmd">show ssh</span>
+
+<span class="comment">! Port security blocking you? Check if the port is err-disabled</span>
+SW1# <span class="cmd">show interfaces fa0/1</span>
+<span class="comment">! If you see "err-disabled" — a violation occurred
+! Fix: shutdown → no shutdown on that interface</span>
+
+<span class="comment">! General connectivity check</span>
+R1# <span class="cmd">ping 192.168.10.5</span>
+R1# <span class="cmd">traceroute 192.168.10.5</span>
+<span class="comment">! traceroute shows each hop — where it stops = where the problem is</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-coral">EtherChannel troubleshooting</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">EtherChannel not forming? Run these</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">! Quick summary — shows all channels and their state</span>
+SW1# <span class="cmd">show etherchannel summary</span>
+<span class="comment">! Read the flags column:
+! P = in the bundle (good)
+! I = individual/not bundled (bad — mismatch somewhere)
+! D = down</span>
+
+<span class="comment">! Detailed port-channel info</span>
+SW1# <span class="cmd">show etherchannel port-channel</span>
+
+<span class="comment">! Check if a specific interface is actually in the bundle</span>
+SW1# <span class="cmd">show interfaces fa0/1 etherchannel</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ VERIFICATION FLOW ═══════════════════════════════════ -->
+<div id="verify" class="section">
+  <div class="section-header">
+    <div class="section-title">Verification Flow</div>
+    <div class="section-sub">After configuring, check in this exact order. Don't skip steps — each one builds on the last.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-green">Why order matters</div>
+    <div class="analogy">
+      <div class="analogy-icon">🧱</div>
+      <div class="analogy-text">
+        Network layers build on top of each other. <strong>If the physical layer is broken, nothing above it works.</strong> Checking DHCP before you verify the trunk port is like asking why water isn't coming out of your faucet without checking if the main valve is open. Go bottom-up, always.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-blue">Complete verification sequence</div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">Run these in order — stop when something looks wrong</span>
+        <button class="copy-btn" onclick="copyCode(this)">copy</button>
+      </div>
+      <pre><span class="comment">━━━ STEP 1: Physical — are the ports up? ━━━</span>
+SW1# <span class="cmd">show interfaces status</span>
+<span class="comment">! Every connected port should show "connected"
+! "notconnect" = cable issue or port shutdown</span>
+
+<span class="comment">━━━ STEP 2: VLANs — are they created and assigned? ━━━</span>
+SW1# <span class="cmd">show vlan brief</span>
+<span class="comment">! Every VLAN must appear. Ports must be listed under the right VLAN
+! VLAN 1 = default, all unconfigured ports land here</span>
+
+<span class="comment">━━━ STEP 3: Trunks — are they carrying the right VLANs? ━━━</span>
+SW1# <span class="cmd">show interfaces trunk</span>
+<span class="comment">! Check: "VLANs allowed and active in management domain"
+! Must include ALL your VLANs. Native VLAN must match on both ends.</span>
+
+<span class="comment">━━━ STEP 4: EtherChannel — is the bundle formed? ━━━</span>
+SW1# <span class="cmd">show etherchannel summary</span>
+<span class="comment">! All member ports should show flag "P" (in port-channel)
+! If any show "I" (individual) — there's a mismatch</span>
+
+<span class="comment">━━━ STEP 5: STP — is the right switch the root? ━━━</span>
+SW1# <span class="cmd">show spanning-tree vlan 10</span>
+<span class="comment">! Check: "This bridge is the root" should appear on your core switch
+! Check: PortFast and BPDU Guard active on access ports</span>
+
+<span class="comment">━━━ STEP 6: Inter-VLAN — can the router see all subnets? ━━━</span>
+R1# <span class="cmd">show ip interface brief</span>
+R1# <span class="cmd">show ip route</span>
+<span class="comment">! All subinterfaces should be up/up
+! Routing table should show connected (C) routes for every VLAN</span>
+
+<span class="comment">━━━ STEP 7: DHCP — are PCs getting addresses? ━━━</span>
+R1# <span class="cmd">show ip dhcp binding</span>
+<span class="comment">! Each PC that requested an IP should appear here
+! Empty = DHCP not reaching PCs (check trunk, check helper-address)</span>
+
+<span class="comment">━━━ STEP 8: End-to-end — can PCs talk to each other? ━━━</span>
+<span class="comment">! From PC command prompt (in Packet Tracer):</span>
+<span class="comment">!   ping 192.168.20.1       ← ping the gateway of another VLAN
+!   ping 192.168.10.5       ← ping a PC in another VLAN
+!   tracert 192.168.20.5    ← see the exact path</span>
+
+<span class="comment">━━━ STEP 9: SSH — can you remote in securely? ━━━</span>
+R1# <span class="cmd">show ip ssh</span>
+<span class="comment">! SSH Enabled, version 2.0 = good
+! From a PC: ssh -l admin 192.168.99.1</span>
+
+<span class="comment">━━━ STEP 10: Port security — is it active and clean? ━━━</span>
+SW1# <span class="cmd">show port-security</span>
+<span class="comment">! All access ports should show SecureUp
+! Violation count should be 0 (unless you tested it)</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Quick reference — what each show command tells you</div>
+    <table class="compare-table">
+      <thead><tr><th>Command</th><th>What it confirms</th></tr></thead>
+      <tbody>
+        <tr><td><code>show vlan brief</code></td><td>VLANs exist and ports are in the right VLAN</td></tr>
+        <tr><td><code>show interfaces trunk</code></td><td>Trunk is up, allowed VLANs are correct, native VLAN matches</td></tr>
+        <tr><td><code>show etherchannel summary</code></td><td>Bundle formed, all ports have "P" flag</td></tr>
+        <tr><td><code>show spanning-tree vlan X</code></td><td>Root bridge identity, port states, PortFast status</td></tr>
+        <tr><td><code>show ip interface brief</code></td><td>All interfaces up, correct IP addresses assigned</td></tr>
+        <tr><td><code>show ip route</code></td><td>Router knows all subnets (connected routes present)</td></tr>
+        <tr><td><code>show ip dhcp binding</code></td><td>PCs received IP addresses from the correct pool</td></tr>
+        <tr><td><code>show ip ssh</code></td><td>SSH v2 is enabled and accepting connections</td></tr>
+        <tr><td><code>show port-security</code></td><td>All secured ports show SecureUp, violation count is 0</td></tr>
+        <tr><td><code>show running-config</code></td><td>Full sanity check — see everything you configured</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ ETHERCHANNEL BREAKS ═══════════════════════════════════ -->
+<div id="etherbroke" class="section">
+  <div class="section-header">
+    <div class="section-title">EtherChannel — Spotting Broken Configs</div>
+    <div class="section-sub">Here are real broken configs. Can you spot what's wrong before reading the answer?</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-red">How to read the output</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">show etherchannel summary — what the flags mean</span></div>
+      <pre><span class="comment">Flags:  D - down         P - bundled in port-channel
+        I - stand-alone  s - suspended
+        H - Hot-standby  R - Layer3
+        S - Layer2       f - failed to allocate aggregator
+
+Number of channel-groups in use: 1
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-------------------
+1      Po1(SU)       LACP        Fa0/1(P)  Fa0/2(I)
+                                            ↑
+                              BAD — this port is NOT in the bundle</span></pre>
+    </div>
+    <div class="danger"><span class="danger-icon">💥</span> If any port shows <code>(I)</code> instead of <code>(P)</code>, EtherChannel is partially broken. The bundle won't carry traffic correctly. Look for a config mismatch.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Scenario 1 — Speed mismatch</div>
+    <div class="card-title">Can you spot it?</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">Broken config — SW1</span></div>
+      <pre>SW1(config)# <span class="cmd">interface</span> <span class="val">fa0/1</span>
+SW1(config-if)# <span class="cmd">speed</span> <span class="num">100</span>
+SW1(config-if)# <span class="cmd">channel-group 1 mode active</span>
+
+SW1(config)# <span class="cmd">interface</span> <span class="val">fa0/2</span>
+SW1(config-if)# <span class="cmd">speed</span> <span class="num">10</span>          <span class="comment">← ❌ different speed!</span>
+SW1(config-if)# <span class="cmd">channel-group 1 mode active</span></pre>
+    </div>
+    <div class="tip"><span class="tip-icon">✅</span> <strong>Fix:</strong> Both ports must run at the same speed. Set <code>speed 100</code> on fa0/2, or remove the speed command from both and let them auto-negotiate to the same value.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Scenario 2 — Protocol mismatch (both passive)</div>
+    <div class="card-title">Can you spot it?</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">Broken config — SW1 and SW2</span></div>
+      <pre><span class="comment">! SW1 side</span>
+SW1(config)# <span class="cmd">interface range fa0/1-2</span>
+SW1(config-if-range)# <span class="cmd">channel-group 1 mode</span> <span class="val">passive</span>    <span class="comment">← waiting...</span>
+
+<span class="comment">! SW2 side</span>
+SW2(config)# <span class="cmd">interface range fa0/1-2</span>
+SW2(config-if-range)# <span class="cmd">channel-group 1 mode</span> <span class="val">passive</span>    <span class="comment">← also waiting...</span></pre>
+    </div>
+    <div class="tip"><span class="tip-icon">✅</span> <strong>Fix:</strong> At least one side must be <code>active</code>. Passive + Passive = nobody talks first = no channel forms. Change one side to <code>active</code>.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Scenario 3 — VLAN mismatch between member ports</div>
+    <div class="card-title">Can you spot it?</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">Broken config — different VLANs on same bundle</span></div>
+      <pre>SW1(config)# <span class="cmd">interface fa0/1</span>
+SW1(config-if)# <span class="cmd">switchport mode access</span>
+SW1(config-if)# <span class="cmd">switchport access vlan</span> <span class="num">10</span>
+SW1(config-if)# <span class="cmd">channel-group 1 mode active</span>
+
+SW1(config)# <span class="cmd">interface fa0/2</span>
+SW1(config-if)# <span class="cmd">switchport mode access</span>
+SW1(config-if)# <span class="cmd">switchport access vlan</span> <span class="num">20</span>    <span class="comment">← ❌ different VLAN!</span>
+SW1(config-if)# <span class="cmd">channel-group 1 mode active</span></pre>
+    </div>
+    <div class="tip"><span class="tip-icon">✅</span> <strong>Fix:</strong> Both ports must be in the same VLAN. Change fa0/2 to <code>switchport access vlan 10</code>. Or if it's a trunk bundle, make both ports trunks with the same allowed VLAN list.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Scenario 4 — Mode mismatch (access vs trunk)</div>
+    <div class="card-title">Can you spot it?</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">Broken config — one trunk, one access</span></div>
+      <pre>SW1(config)# <span class="cmd">interface fa0/1</span>
+SW1(config-if)# <span class="cmd">switchport mode trunk</span>         <span class="comment">← trunk</span>
+SW1(config-if)# <span class="cmd">channel-group 1 mode active</span>
+
+SW1(config)# <span class="cmd">interface fa0/2</span>
+SW1(config-if)# <span class="cmd">switchport mode access</span>        <span class="comment">← ❌ access!</span>
+SW1(config-if)# <span class="cmd">channel-group 1 mode active</span></pre>
+    </div>
+    <div class="tip"><span class="tip-icon">✅</span> <strong>Fix:</strong> Both must be the same mode. If the bundle connects to another switch, both should be <code>switchport mode trunk</code>.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-amber">Scenario 5 — Protocol mismatch (LACP vs PAgP)</div>
+    <div class="card-title">Can you spot it?</div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-label">Broken config — two different protocols</span></div>
+      <pre><span class="comment">! SW1 side</span>
+SW1(config)# <span class="cmd">interface range fa0/1-2</span>
+SW1(config-if-range)# <span class="cmd">channel-group 1 mode</span> <span class="val">active</span>        <span class="comment">← LACP</span>
+
+<span class="comment">! SW2 side</span>
+SW2(config)# <span class="cmd">interface range fa0/1-2</span>
+SW2(config-if-range)# <span class="cmd">channel-group 1 mode</span> <span class="val">desirable</span>    <span class="comment">← ❌ PAgP!</span></pre>
+    </div>
+    <div class="tip"><span class="tip-icon">✅</span> <strong>Fix:</strong> Both sides must use the same protocol. <code>active/passive</code> = LACP. <code>desirable/auto</code> = PAgP. They cannot mix. Change SW2 to <code>mode passive</code> to use LACP.</div>
+  </div>
+
+  <div class="card">
+    <div class="badge badge-purple">EtherChannel mismatch — quick reference</div>
+    <table class="compare-table">
+      <thead><tr><th>Mismatch type</th><th>Symptom</th><th>Fix</th></tr></thead>
+      <tbody>
+        <tr><td>Speed/duplex different</td><td>Port shows (I), bundle won't form</td><td>Match speed and duplex on all member ports</td></tr>
+        <tr><td>Both passive / both auto</td><td>No channel forms at all</td><td>One side must be active or desirable</td></tr>
+        <tr><td>LACP on one side, PAgP on other</td><td>Bundle fails silently</td><td>Use same protocol on both sides</td></tr>
+        <tr><td>Different VLANs</td><td>Port shows (I)</td><td>Same VLAN on all member ports</td></tr>
+        <tr><td>One trunk, one access</td><td>Port shows (I)</td><td>Same mode on all member ports</td></tr>
+        <tr><td>Different native VLANs on trunks</td><td>Bundle forms but drops traffic</td><td>Match native VLAN on both sides</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><span class="warn-icon">⚠️</span> The <code>show etherchannel summary</code> output tells you the bundle exists but doesn't always tell you WHY a port is in <code>(I)</code> state. If you see a bad flag, check each member port individually with <code>show interfaces fa0/X switchport</code>.</div>
+  </div>
+</div>
+
 </main>
 
 <footer>
-  Built with ❤️ for the exam &nbsp;·&nbsp; <span>NetReview v1.0</span> &nbsp;·&nbsp; Good luck everyone!
+  Built with ❤️ for the exam &nbsp;·&nbsp; <span>NetReview v2.0</span> &nbsp;·&nbsp; Good luck everyone!
 </footer>
 
 <script>
